@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Despensa navideña Familia Lozano</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0a0a;
+        --ink: #f4f0e6;
+        --muted: #9a917f;
+        --amber: #d99b26;
+        --red: #dc2626;
+        --metal: #3c3832;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top, #161616 0%, transparent 46%),
+          var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next Condensed", "Avenir Next", "Segoe UI", sans-serif;
+      }
+
+      header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1rem 1.25rem;
+        align-items: end;
+        padding: 1.4rem 1.15rem 1rem;
+        border-bottom: 1px solid #2a261f;
+      }
+
+      .mark {
+        margin: 0 0 0.35rem;
+        color: var(--amber);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.45rem, 3.4vw, 2.7rem);
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        line-height: 0.95;
+        text-transform: uppercase;
+      }
+
+      h1 span {
+        display: block;
+        color: var(--amber);
+      }
+
+      .meters {
+        display: flex;
+        flex-wrap: wrap;
+        grid-column: 1 / -1;
+        gap: 0.85rem 1.15rem;
+      }
+
+      .meter {
+        margin: 0;
+      }
+
+      .meter strong {
+        display: block;
+        color: var(--amber);
+        font-size: clamp(1.7rem, 4vw, 2.5rem);
+        font-variant-numeric: tabular-nums;
+        font-weight: 750;
+        letter-spacing: 0.04em;
+        line-height: 1;
+      }
+
+      .meter-win strong {
+        color: #f59e0b;
+      }
+
+      .meter-out strong {
+        color: var(--red);
+      }
+
+      .meter span {
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .admin {
+        color: #6f685c;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+
+      .admin:hover,
+      .admin:focus-visible {
+        color: var(--amber);
+      }
+
+      .banner,
+      .empty {
+        margin: 1rem 1.15rem 0;
+        color: #f0d48a;
+        font-size: 1rem;
+        letter-spacing: 0.04em;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+        gap: 0.9rem;
+        padding: 1.15rem 1.15rem 3rem;
+      }
+
+      .card {
+        position: relative;
+        aspect-ratio: 3 / 4;
+        overflow: hidden;
+        container-type: inline-size;
+        background:
+          linear-gradient(#121212, #121212) padding-box,
+          linear-gradient(155deg, #8d8374 0%, #2c2926 42%, #b6a48a 78%, #1a1a1a 100%) border-box;
+        border: 2px solid transparent;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 228, 180, 0.16),
+          0 12px 28px rgba(0, 0, 0, 0.35);
+      }
+
+      .card.is-out {
+        background:
+          linear-gradient(#121212, #121212) padding-box,
+          linear-gradient(155deg, rgba(220, 38, 38, 0.72), rgba(90, 18, 18, 0.85)) border-box;
+        box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.28);
+      }
+
+      .card.is-winner:not(.is-out) {
+        border-width: 3px;
+        background:
+          linear-gradient(#121212, #121212) padding-box,
+          linear-gradient(160deg, #fff1c2 0%, #f59e0b 32%, #d99b26 68%, #fbbf24 100%) border-box;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 236, 180, 0.4),
+          0 0 0 1px rgba(245, 158, 11, 0.45),
+          0 0 22px rgba(245, 158, 11, 0.55),
+          0 12px 28px rgba(0, 0, 0, 0.35);
+      }
+
+      .card.is-flying {
+        visibility: hidden;
+      }
+
+      .photo {
+        position: absolute;
+        inset: 0;
+      }
+
+      .photo img {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .card.is-out .photo {
+        filter: grayscale(1) contrast(0.82);
+        opacity: 0.72;
+      }
+
+      .card.is-winner:not(.is-out) .photo {
+        filter: none;
+        opacity: 1;
+      }
+
+      .name {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        margin: 0;
+        padding: 2.4rem 0.7rem 0.75rem;
+        background: linear-gradient(to top, rgba(10, 10, 10, 0.96) 10%, rgba(10, 10, 10, 0.45) 58%, transparent 100%);
+        color: #f7f3ea;
+        font-size: 0.98rem;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        line-height: 1.15;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+      }
+
+      .stamp {
+        position: absolute;
+        z-index: 2;
+        top: 46%;
+        left: 50%;
+        margin: 0;
+        padding: 0.28rem 0.45rem;
+        border: 0.16rem solid var(--red);
+        color: var(--red);
+        background: rgba(10, 10, 10, 0.35);
+        box-shadow: 0 0 0 0.1rem rgba(220, 38, 38, 0.25);
+        font-size: 0.92rem;
+        font-weight: 900;
+        letter-spacing: 0.14em;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0;
+        translate: -50% -50%;
+        rotate: -18deg;
+        scale: 1.65;
+      }
+
+      .card.is-out .stamp {
+        opacity: 1;
+        scale: 1;
+      }
+
+      .ribbon {
+        position: absolute;
+        z-index: 3;
+        top: 8%;
+        right: 0;
+        left: 0;
+        margin: 0;
+        padding: 0.42em 0.35rem;
+        background: linear-gradient(90deg, #d99b26 0%, #f59e0b 24%, #fff1c2 50%, #f59e0b 76%, #d99b26 100%);
+        box-shadow:
+          0 8px 18px rgba(0, 0, 0, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        color: #1a1203;
+        font-size: 8.4cqi;
+        font-weight: 900;
+        letter-spacing: 0.16em;
+        line-height: 1;
+        text-align: center;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0;
+        scale: 1.55;
+      }
+
+      .card.is-winner:not(.is-out) .ribbon {
+        opacity: 1;
+        scale: 1;
+      }
+
+      .flyer {
+        position: fixed;
+        z-index: 60;
+        margin: 0;
+        aspect-ratio: auto;
+        pointer-events: none;
+        transition:
+          top 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+          left 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+          width 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+          height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .flyer .photo {
+        transition: filter 0.55s ease, opacity 0.55s ease;
+      }
+
+      .flyer .name {
+        padding: 3.2rem 0.9rem 1rem;
+        font-size: 1.35rem;
+        letter-spacing: 0.12em;
+      }
+
+      .flyer .stamp {
+        font-size: clamp(1.7rem, 4vw, 3.1rem);
+        letter-spacing: 0.16em;
+        transition: scale 0.28s cubic-bezier(0.15, 0.85, 0.2, 1), opacity 0.18s ease;
+      }
+
+      .flyer.is-struck {
+        background:
+          linear-gradient(#121212, #121212) padding-box,
+          linear-gradient(155deg, rgba(220, 38, 38, 0.9), rgba(90, 18, 18, 0.9)) border-box;
+      }
+
+      .flyer.is-struck .photo {
+        filter: grayscale(1) contrast(0.82);
+        opacity: 0.72;
+      }
+
+      .flyer.is-struck .stamp {
+        opacity: 1;
+        scale: 1;
+      }
+
+      .flyer.is-rising {
+        background:
+          linear-gradient(#121212, #121212) padding-box,
+          linear-gradient(160deg, #fff1c2 0%, #f59e0b 32%, #d99b26 68%, #fbbf24 100%) border-box;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 236, 180, 0.4),
+          0 0 0 1px rgba(245, 158, 11, 0.5),
+          0 0 36px rgba(245, 158, 11, 0.72),
+          0 24px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      .flyer.is-rising .photo {
+        filter: none;
+        opacity: 1;
+      }
+
+      .flyer .ribbon {
+        top: 8%;
+        padding: 0.48em 0.4rem;
+        font-size: 8.4cqi;
+      }
+
+      .flyer.is-crowned .ribbon {
+        opacity: 1;
+        scale: 1;
+        animation: ganador-pop 0.46s cubic-bezier(0.14, 0.82, 0.22, 1.12) both;
+      }
+
+      @keyframes ganador-pop {
+        0% {
+          opacity: 0;
+          scale: 1.7;
+        }
+        62% {
+          opacity: 1;
+          scale: 0.94;
+        }
+        100% {
+          opacity: 1;
+          scale: 1;
+        }
+      }
+
+      .veil {
+        position: fixed;
+        z-index: 40;
+        inset: 0;
+        background: rgba(6, 6, 6, 0.62);
+        backdrop-filter: blur(10px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+
+      .veil.is-on {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .confetti {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .confetti-back {
+        z-index: 50;
+      }
+
+      .confetti-front {
+        z-index: 80;
+      }
+
+      @media (min-width: 760px) {
+        header {
+          grid-template-columns: 1fr auto auto;
+          align-items: center;
+          padding-inline: 2rem;
+        }
+
+        .meters {
+          grid-column: 2;
+          grid-row: 1;
+        }
+
+        .admin {
+          grid-column: 3;
+          grid-row: 1;
+          align-self: center;
+        }
+
+        h1 span {
+          display: inline;
+        }
+
+        .grid {
+          grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+          gap: 1.05rem;
+          padding: 1.4rem 2rem 3.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="veil" data-veil></div>
+    <header>
+      <div class="brand">
+        <p class="mark">En vivo</p>
+        <h1>Despensa navideña <span>Familia Lozano</span></h1>
+      </div>
+      <a class="admin" href="/admin.html">Administrar</a>
+      <div class="meters" aria-live="polite">
+        <p class="meter">
+          <strong data-alive>0</strong>
+          <span>En juego</span>
+        </p>
+        <p class="meter meter-win">
+          <strong data-winners>0</strong>
+          <span>Ganadores</span>
+        </p>
+        <p class="meter meter-out">
+          <strong data-out>0</strong>
+          <span>Eliminados</span>
+        </p>
+      </div>
+    </header>
+    <p class="banner" data-banner hidden></p>
+    <p class="empty" data-empty hidden>Todavía no hay participantes.</p>
+    <main>
+      <section class="grid" data-grid></section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script type="module">
+      import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+      const SUPABASE_URL = "https://dmfksahwpjytuewgwzwm.supabase.co";
+      // Pega aquí la llave pública del proyecto. La que ya funciona está en js/config.js.
+      const SUPABASE_ANON_KEY = "sb_publishable_ilYry1-4pGoRm4r2YSvz4g_BlPR1Ybk";
+
+      const grid = document.querySelector("[data-grid]");
+      const banner = document.querySelector("[data-banner]");
+      const empty = document.querySelector("[data-empty]");
+      const veil = document.querySelector("[data-veil]");
+      const aliveEl = document.querySelector("[data-alive]");
+      const winnersEl = document.querySelector("[data-winners]");
+      const outEl = document.querySelector("[data-out]");
+
+      const people = new Map();
+      const queue = [];
+      let flight = null;
+      let draining = false;
+
+      function showBanner(text) {
+        banner.hidden = false;
+        banner.textContent = text;
+      }
+
+      function hideBanner() {
+        banner.hidden = true;
+        banner.textContent = "";
+      }
+
+      function explain(error) {
+        const message = error?.message || "Error desconocido";
+        if (message.includes("permission denied") || error?.code === "42501") {
+          return "La base todavía no deja leer la tabla de participantes.";
+        }
+        return `No pude cargar los participantes. ${message}`;
+      }
+
+      function isFlag(value) {
+        return value === true || value === "true" || value === "t";
+      }
+
+      function normalize(raw, prev) {
+        if (!raw) return null;
+        const id = raw.id ?? prev?.id;
+        if (!id) return null;
+        const eliminado =
+          raw.eliminado === undefined || raw.eliminado === null
+            ? Boolean(prev?.eliminado)
+            : isFlag(raw.eliminado);
+        const ganador =
+          raw.ganador === undefined || raw.ganador === null
+            ? Boolean(prev?.ganador)
+            : isFlag(raw.ganador);
+        return {
+          id,
+          nombre: raw.nombre ?? prev?.nombre ?? "",
+          foto_url: raw.foto_url ?? prev?.foto_url ?? "",
+          eliminado,
+          eliminado_at:
+            raw.eliminado_at === undefined ? (prev?.eliminado_at ?? null) : raw.eliminado_at,
+          ganador,
+          ganador_at: raw.ganador_at === undefined ? (prev?.ganador_at ?? null) : raw.ganador_at,
+        };
+      }
+
+      function cardById(id) {
+        return grid.querySelector(`[data-id="${CSS.escape(id)}"]`);
+      }
+
+      function createCard(row) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.dataset.id = row.id;
+        const photo = document.createElement("div");
+        photo.className = "photo";
+        const img = document.createElement("img");
+        img.alt = "";
+        img.decoding = "async";
+        img.loading = "lazy";
+        const name = document.createElement("p");
+        name.className = "name";
+        const stamp = document.createElement("p");
+        stamp.className = "stamp";
+        stamp.setAttribute("aria-hidden", "true");
+        stamp.textContent = "ELIMINADO";
+        const ribbon = document.createElement("p");
+        ribbon.className = "ribbon";
+        ribbon.setAttribute("aria-hidden", "true");
+        ribbon.textContent = "GANADOR";
+        photo.append(img, name);
+        card.append(photo, stamp, ribbon);
+        return card;
+      }
+
+      function labelFor(row) {
+        if (row.eliminado) return `${row.nombre}, eliminado`;
+        if (row.ganador) return `${row.nombre}, ganador`;
+        return row.nombre;
+      }
+
+      function fill(card, row) {
+        card.dataset.foto = row.foto_url || "";
+        const img = card.querySelector("img");
+        if (img.src !== row.foto_url) img.src = row.foto_url;
+        img.alt = row.nombre;
+        card.querySelector(".name").textContent = row.nombre;
+        card.setAttribute("aria-label", labelFor(row));
+      }
+
+      function ensureCard(row) {
+        let card = cardById(row.id);
+        if (!card) {
+          card = createCard(row);
+          grid.appendChild(card);
+        }
+        fill(card, row);
+        return card;
+      }
+
+      function placeCard(card) {
+        const foto = card.dataset.foto || "";
+        const next = [...grid.children].find((el) => el !== card && (el.dataset.foto || "") > foto);
+        grid.insertBefore(card, next ?? null);
+      }
+
+      function renderCounts() {
+        let alive = 0;
+        let winners = 0;
+        let out = 0;
+        for (const row of people.values()) {
+          if (row.eliminado) out += 1;
+          else if (row.ganador) winners += 1;
+          else alive += 1;
+        }
+        aliveEl.textContent = String(alive);
+        winnersEl.textContent = String(winners);
+        outEl.textContent = String(out);
+        empty.hidden = people.size !== 0;
+      }
+
+      function measure(el) {
+        const rect = el.getBoundingClientRect();
+        return { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
+      }
+
+      function applyRect(el, rect) {
+        el.style.top = `${rect.top}px`;
+        el.style.left = `${rect.left}px`;
+        el.style.width = `${rect.width}px`;
+        el.style.height = `${rect.height}px`;
+      }
+
+      function centerOf() {
+        const maxWidth = Math.min(window.innerWidth * 0.78, 440);
+        const maxHeight = window.innerHeight * 0.8;
+        let width = maxWidth;
+        let height = (width * 4) / 3;
+        if (height > maxHeight) {
+          height = maxHeight;
+          width = (height * 3) / 4;
+        }
+        return {
+          top: (window.innerHeight - height) / 2,
+          left: (window.innerWidth - width) / 2,
+          width,
+          height,
+        };
+      }
+
+      function delay(ms, signal) {
+        return new Promise((resolve) => {
+          if (signal.aborted) {
+            resolve();
+            return;
+          }
+          const timer = setTimeout(resolve, ms);
+          signal.addEventListener(
+            "abort",
+            () => {
+              clearTimeout(timer);
+              resolve();
+            },
+            { once: true },
+          );
+        });
+      }
+
+      function frames(signal) {
+        return new Promise((resolve) => {
+          if (signal.aborted) {
+            resolve();
+            return;
+          }
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+      }
+
+      function transitionDone(el, ms, signal) {
+        return new Promise((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            el.removeEventListener("transitionend", onEnd);
+            clearTimeout(timer);
+            resolve();
+          };
+          const onEnd = (event) => {
+            if (event.target === el && (event.propertyName === "top" || event.propertyName === "width")) {
+              finish();
+            }
+          };
+          el.addEventListener("transitionend", onEnd);
+          const timer = setTimeout(finish, ms);
+          if (signal.aborted) finish();
+          else signal.addEventListener("abort", finish, { once: true });
+        });
+      }
+
+      function hideVeilIfIdle() {
+        if (queue.length === 0 && !flight) veil.classList.remove("is-on");
+      }
+
+      function queued(id, kind) {
+        return queue.some((item) => item.id === id && item.kind === kind);
+      }
+
+      function dropQueued(id, kind) {
+        for (let i = queue.length - 1; i >= 0; i -= 1) {
+          if (queue[i].id === id && (kind == null || queue[i].kind === kind)) queue.splice(i, 1);
+        }
+      }
+
+      function enqueue(id, kind) {
+        if (!id || queued(id, kind) || (flight?.id === id && flight.kind === kind)) return;
+        queue.push({ id, kind });
+        drain();
+      }
+
+      function revive(id) {
+        dropQueued(id, "out");
+        const card = cardById(id);
+        if (card) card.classList.remove("is-out");
+        if (flight?.id === id && flight.kind === "out") {
+          card?.classList.remove("is-flying");
+          flight.cancel();
+        }
+      }
+
+      function clearWinner(id) {
+        dropQueued(id, "win");
+        const card = cardById(id);
+        if (card) card.classList.remove("is-winner");
+        if (flight?.id === id && flight.kind === "win") {
+          card?.classList.remove("is-flying");
+          flight.cancel();
+        }
+      }
+
+      function removePerson(id) {
+        dropQueued(id);
+        if (flight?.id === id) flight.cancel();
+        people.delete(id);
+        cardById(id)?.remove();
+        renderCounts();
+      }
+
+      function startConfetti(signal) {
+        if (signal.aborted || typeof window.confetti?.create !== "function") return () => {};
+        const back = document.createElement("canvas");
+        back.className = "confetti confetti-back";
+        const front = document.createElement("canvas");
+        front.className = "confetti confetti-front";
+        document.body.append(back, front);
+        const burstBack = window.confetti.create(back, { resize: true, useWorker: false });
+        const burstFront = window.confetti.create(front, { resize: true, useWorker: false });
+        const colors = ["#f59e0b", "#fbbf24", "#d99b26", "#fff4cc", "#dc2626", "#b91c1c", "#ffffff", "#f4f0e6", "#166534", "#22c55e"];
+        const started = performance.now();
+        let timer = 0;
+        let dead = false;
+
+        const shoot = (instance, options) => {
+          try {
+            instance(options);
+          } catch (error) {
+            // El festejo es opcional: la tarjeta sigue aunque el confeti falle.
+          }
+        };
+
+        const fire = () => {
+          if (dead || signal.aborted) return;
+          shoot(burstBack, {
+            particleCount: 16,
+            angle: 68,
+            spread: 58,
+            startVelocity: 42,
+            gravity: 0.8,
+            ticks: 170,
+            scalar: 0.95,
+            decay: 0.91,
+            colors,
+            shapes: ["star", "circle", "square"],
+            origin: { x: 0.16, y: 0.72 },
+            disableForReducedMotion: false,
+          });
+          shoot(burstBack, {
+            particleCount: 16,
+            angle: 112,
+            spread: 58,
+            startVelocity: 42,
+            gravity: 0.8,
+            ticks: 170,
+            scalar: 0.95,
+            decay: 0.91,
+            colors,
+            shapes: ["star", "circle", "square"],
+            origin: { x: 0.84, y: 0.72 },
+            disableForReducedMotion: false,
+          });
+          shoot(burstFront, {
+            particleCount: 28,
+            spread: 360,
+            startVelocity: 32,
+            gravity: 0.65,
+            ticks: 150,
+            scalar: 1,
+            decay: 0.9,
+            colors,
+            shapes: ["star", "circle"],
+            origin: { x: 0.5, y: 0.42 },
+            disableForReducedMotion: false,
+          });
+          shoot(burstFront, {
+            particleCount: 12,
+            angle: 75,
+            spread: 70,
+            startVelocity: 36,
+            gravity: 0.75,
+            ticks: 140,
+            scalar: 0.9,
+            colors,
+            shapes: ["square", "circle"],
+            origin: { x: 0.3, y: 0.36 },
+            disableForReducedMotion: false,
+          });
+          shoot(burstFront, {
+            particleCount: 12,
+            angle: 105,
+            spread: 70,
+            startVelocity: 36,
+            gravity: 0.75,
+            ticks: 140,
+            scalar: 0.9,
+            colors,
+            shapes: ["square", "circle"],
+            origin: { x: 0.7, y: 0.36 },
+            disableForReducedMotion: false,
+          });
+        };
+
+        const tick = () => {
+          if (dead || signal.aborted || performance.now() - started > 3000) return;
+          fire();
+          timer = window.setTimeout(tick, 320);
+        };
+        tick();
+
+        return () => {
+          if (dead) return;
+          dead = true;
+          window.clearTimeout(timer);
+          burstBack.reset();
+          burstFront.reset();
+          back.remove();
+          front.remove();
+        };
+      }
+
+      function beginFlight(card, id, kind) {
+        const flyer = card.cloneNode(true);
+        flyer.classList.add("flyer");
+        flyer.setAttribute("aria-hidden", "true");
+        flyer.style.transition = "none";
+        applyRect(flyer, measure(card));
+        document.body.appendChild(flyer);
+        const controller = new AbortController();
+        let stopConfetti = () => {};
+        const token = {
+          id,
+          kind,
+          cancelled: false,
+          cancel() {
+            if (token.cancelled) return;
+            token.cancelled = true;
+            controller.abort();
+            stopConfetti();
+            flyer.remove();
+            if (flight === token) flight = null;
+            hideVeilIfIdle();
+          },
+        };
+        flight = token;
+        veil.classList.add("is-on");
+        return {
+          flyer,
+          controller,
+          token,
+          setConfetti(stop) {
+            stopConfetti = stop;
+          },
+          stopConfetti() {
+            stopConfetti();
+            stopConfetti = () => {};
+          },
+        };
+      }
+
+      async function finishFlight(card, ride) {
+        const { flyer, token } = ride;
+        try {
+          return token.cancelled;
+        } finally {
+          ride.stopConfetti();
+          if (!token.cancelled && flyer.isConnected) flyer.remove();
+          if (!token.cancelled && card.isConnected) card.classList.remove("is-flying");
+          if (flight === token) flight = null;
+          hideVeilIfIdle();
+        }
+      }
+
+      async function playOut(id) {
+        const card = cardById(id);
+        const row = people.get(id);
+        if (!card || !row?.eliminado) return;
+
+        card.classList.remove("is-out", "is-winner");
+        const ride = beginFlight(card, id, "out");
+        const { flyer, controller, token } = ride;
+        card.classList.add("is-out", "is-flying");
+
+        try {
+          await frames(controller.signal);
+          if (token.cancelled || !card.isConnected) return;
+          flyer.style.transition = "";
+          void flyer.offsetWidth;
+          applyRect(flyer, centerOf());
+          flyer.classList.add("is-struck");
+          await transitionDone(flyer, 900, controller.signal);
+          if (token.cancelled || !card.isConnected) return;
+          await delay(2800, controller.signal);
+          if (token.cancelled || !card.isConnected) return;
+          applyRect(flyer, measure(card));
+          await transitionDone(flyer, 900, controller.signal);
+        } finally {
+          await finishFlight(card, ride);
+        }
+      }
+
+      async function playWin(id) {
+        const card = cardById(id);
+        const row = people.get(id);
+        if (!card || !row?.ganador || row.eliminado) return;
+
+        card.classList.remove("is-winner", "is-out");
+        const ride = beginFlight(card, id, "win");
+        const { flyer, controller, token } = ride;
+        card.classList.add("is-winner", "is-flying");
+
+        try {
+          await frames(controller.signal);
+          if (token.cancelled || !card.isConnected) return;
+          flyer.style.transition = "";
+          void flyer.offsetWidth;
+          flyer.classList.add("is-rising");
+          applyRect(flyer, centerOf());
+          await transitionDone(flyer, 900, controller.signal);
+          if (token.cancelled || !card.isConnected) return;
+          flyer.classList.add("is-crowned");
+          try {
+            ride.setConfetti(startConfetti(controller.signal));
+          } catch (error) {
+            ride.setConfetti(() => {});
+          }
+          await delay(3000, controller.signal);
+          if (token.cancelled || !card.isConnected) return;
+          ride.stopConfetti();
+          applyRect(flyer, measure(card));
+          await transitionDone(flyer, 900, controller.signal);
+        } finally {
+          await finishFlight(card, ride);
+        }
+      }
+
+      async function drain() {
+        if (draining) return;
+        draining = true;
+        try {
+          while (queue.length) {
+            const item = queue.shift();
+            if (item.kind === "win") await playWin(item.id);
+            else await playOut(item.id);
+          }
+        } finally {
+          draining = false;
+          if (queue.length) drain();
+        }
+      }
+
+      function applyRow(row, prev, { reorder = false } = {}) {
+        const card = ensureCard(row);
+        if (!prev) {
+          card.classList.toggle("is-out", Boolean(row.eliminado));
+          card.classList.toggle("is-winner", Boolean(row.ganador) && !row.eliminado);
+        } else {
+          const lostWinner = prev.ganador && !row.ganador;
+          const leftOut = prev.eliminado && !row.eliminado;
+          const becameWinner = !prev.ganador && row.ganador && !row.eliminado;
+          const becameOut = !prev.eliminado && row.eliminado;
+
+          if (lostWinner) clearWinner(row.id);
+          if (leftOut) revive(row.id);
+
+          if (becameWinner) {
+            enqueue(row.id, "win");
+          } else if (becameOut) {
+            enqueue(row.id, "out");
+          } else if (flight?.id === row.id || queued(row.id, "win") || queued(row.id, "out")) {
+            // La animación en curso, o la que espera turno, pinta la tarjeta.
+          } else if (row.eliminado) {
+            card.classList.add("is-out");
+            card.classList.remove("is-winner", "is-flying");
+          } else if (row.ganador) {
+            card.classList.add("is-winner");
+            card.classList.remove("is-out", "is-flying");
+          } else {
+            card.classList.remove("is-out", "is-winner", "is-flying");
+          }
+        }
+        if (reorder) placeCard(card);
+      }
+
+      function applyRows(rows) {
+        const seen = new Set();
+        for (const raw of rows) {
+          const prev = people.get(raw.id);
+          const row = normalize(raw, prev);
+          if (!row) continue;
+          seen.add(row.id);
+          people.set(row.id, row);
+          applyRow(row, prev);
+        }
+        for (const id of [...people.keys()]) {
+          if (!seen.has(id)) removePerson(id);
+        }
+        for (const raw of rows) {
+          const card = cardById(raw.id);
+          if (card) grid.appendChild(card);
+        }
+        renderCounts();
+      }
+
+      function applyPayload(payload) {
+        if (payload.eventType === "DELETE") {
+          const id = payload.old?.id;
+          if (id) removePerson(id);
+          return;
+        }
+        const prev = people.get(payload.new?.id);
+        const row = normalize(payload.new, prev);
+        if (!row) return;
+        people.set(row.id, row);
+        applyRow(row, prev, { reorder: true });
+        renderCounts();
+      }
+
+      async function refresh(supabase) {
+        const { data, error } = await supabase
+          .from("participantes")
+          .select("id, nombre, foto_url, eliminado, eliminado_at, ganador, ganador_at")
+          .order("foto_url", { ascending: true });
+        if (error) throw error;
+        applyRows(data ?? []);
+      }
+
+      function subscribe(supabase) {
+        supabase
+          .channel("participantes-tablero")
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "participantes" },
+            (payload) => {
+              try {
+                applyPayload(payload);
+              } catch (error) {
+                showBanner(explain(error));
+              }
+            },
+          )
+          .subscribe((status) => {
+            if (status === "SUBSCRIBED") {
+              refresh(supabase).catch((error) => showBanner(explain(error)));
+            }
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+              showBanner("Se cortó la conexión en vivo. Recarga la página para volver a escuchar.");
+            }
+          });
+      }
+
+      async function start() {
+        if (!SUPABASE_URL || SUPABASE_ANON_KEY === "TU_ANON_KEY") {
+          showBanner("Falta la llave pública. Abre index.html y reemplaza TU_ANON_KEY por la llave del proyecto.");
+          return;
+        }
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        showBanner("Cargando participantes…");
+        try {
+          await refresh(supabase);
+          hideBanner();
+        } catch (error) {
+          showBanner(explain(error));
+          return;
+        }
+        subscribe(supabase);
+      }
+
+      start();
+    </script>
+  </body>
+</html>

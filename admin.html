@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Panel Admin · Despensa navideña</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0a0a;
+        --ink: #f4f0e6;
+        --muted: #9a917f;
+        --amber: #d99b26;
+        --red: #dc2626;
+        --line: #3c3832;
+        --card: #141414;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", sans-serif;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      a {
+        display: grid;
+        place-items: center;
+        min-height: 3rem;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-align: center;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(1.45rem, 5vw, 2rem);
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        line-height: 1.05;
+        text-transform: uppercase;
+      }
+
+      .marca {
+        margin-bottom: 0.4rem;
+        color: var(--amber);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .login,
+      .panel {
+        width: min(40rem, 100%);
+        margin: 0 auto;
+        padding: 1.25rem 1rem 2.5rem;
+      }
+
+      form,
+      .bloque,
+      .herramientas,
+      .sheet {
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      label {
+        display: grid;
+        gap: 0.35rem;
+        color: var(--muted);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      input,
+      .nombre,
+      .entrar,
+      .reiniciar,
+      .salir,
+      .si,
+      .no,
+      .eliminar,
+      .ganar {
+        min-height: 3.4rem;
+        border-radius: 0;
+      }
+
+      input {
+        width: 100%;
+        padding: 0.8rem 0.9rem;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        font-size: 1.05rem;
+      }
+
+      .entrar,
+      .reiniciar,
+      .si,
+      .eliminar,
+      .ganar {
+        border: 0;
+        background: var(--amber);
+        color: #1a1203;
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .si.peligro,
+      .reiniciar,
+      .eliminar {
+        background: var(--red);
+        color: white;
+      }
+
+      .ganar {
+        background: linear-gradient(180deg, #ffe08a 0%, #f59e0b 42%, #d99b26 100%);
+        color: #1a1203;
+      }
+
+      .salir,
+      .no,
+      .nombre {
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+      }
+
+      .salir,
+      .no {
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .aviso {
+        color: #f0d48a;
+        font-size: 1rem;
+        line-height: 1.4;
+      }
+
+      header {
+        display: grid;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .bloque {
+        margin-top: 1.35rem;
+      }
+
+      h2 {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 0.85rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      h2 strong {
+        color: var(--amber);
+        font-size: 1.6rem;
+        letter-spacing: 0;
+      }
+
+      .bloque-gana h2 strong {
+        color: #f59e0b;
+      }
+
+      .bloque-fuera h2 strong {
+        color: var(--red);
+      }
+
+      ul {
+        display: grid;
+        gap: 0.55rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .nombre {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        font-size: 1.15rem;
+        font-weight: 750;
+        text-align: left;
+      }
+
+      .vacio {
+        color: var(--muted);
+        font-size: 1rem;
+      }
+
+      .modal {
+        position: fixed;
+        z-index: 20;
+        inset: 0;
+        display: grid;
+        align-items: end;
+        padding: 1rem;
+        background: rgba(6, 6, 6, 0.72);
+      }
+
+      .modal[hidden] {
+        display: none;
+      }
+
+      .sheet {
+        width: min(32rem, 100%);
+        margin: 0 auto;
+        padding: 1.2rem;
+        border: 1px solid var(--line);
+        background: #121212;
+      }
+
+      .pregunta {
+        font-size: 1.35rem;
+        font-weight: 750;
+        line-height: 1.25;
+      }
+
+      .pregunta.es-nombre {
+        font-size: clamp(1.6rem, 5vw, 2rem);
+        text-align: center;
+      }
+
+      .acciones,
+      .confirma {
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .acciones[hidden],
+      .confirma[hidden] {
+        display: none;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+      }
+
+      @media (min-width: 760px) {
+        .login,
+        .panel {
+          padding-top: 2.5rem;
+        }
+
+        .modal {
+          align-items: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="login" data-login>
+      <p class="marca">Cuenta del panel</p>
+      <h1>Panel Admin ·<br /> Despensa navideña</h1>
+      <form data-form>
+        <label>
+          Correo
+          <input
+            data-email
+            type="email"
+            inputmode="email"
+            autocomplete="username"
+            value="lozano-marco10@hotmail.com"
+            required
+          />
+        </label>
+        <label>
+          Contraseña
+          <input data-password type="password" autocomplete="current-password" required />
+        </label>
+        <p class="aviso" data-login-error hidden></p>
+        <button class="entrar" type="submit">Entrar</button>
+      </form>
+      <a href="/index.html">Volver al tablero</a>
+    </main>
+
+    <main class="panel" data-app hidden>
+      <header>
+        <div>
+          <p class="marca">Solo para quien organiza</p>
+          <h1>Panel Admin ·<br /> Despensa navideña</h1>
+        </div>
+        <div class="herramientas">
+          <button class="reiniciar" type="button" data-reset>Reiniciar rifa</button>
+          <button class="salir" type="button" data-logout>Cerrar sesión</button>
+          <a href="/index.html">Volver al tablero</a>
+        </div>
+      </header>
+      <p class="aviso" data-app-error hidden></p>
+      <section class="bloque">
+        <h2>Participantes <strong data-vivos>0</strong></h2>
+        <div data-vivos-list></div>
+      </section>
+      <section class="bloque bloque-gana">
+        <h2>Ganadores <strong data-gana>0</strong></h2>
+        <div data-gana-list></div>
+      </section>
+      <section class="bloque bloque-fuera">
+        <h2>Eliminados <strong data-fuera>0</strong></h2>
+        <div data-fuera-list></div>
+      </section>
+    </main>
+
+    <div class="modal" data-modal hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pregunta">
+        <p class="pregunta" id="pregunta" data-question></p>
+        <p class="aviso" data-modal-error hidden></p>
+        <div class="acciones" data-actions hidden>
+          <button class="eliminar" type="button" data-pick-out>Eliminar</button>
+          <button class="ganar" type="button" data-pick-win>Ganador</button>
+          <button class="no" type="button" data-cancel>Cancelar</button>
+        </div>
+        <div class="confirma" data-confirm hidden>
+          <button class="si" type="button" data-yes>Sí</button>
+          <button class="no" type="button" data-no>No</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+      const SUPABASE_URL = "https://dmfksahwpjytuewgwzwm.supabase.co";
+      // Pega aquí la llave pública del proyecto. La que ya funciona está en js/config.js.
+      const SUPABASE_ANON_KEY = "sb_publishable_ilYry1-4pGoRm4r2YSvz4g_BlPR1Ybk";
+
+      const login = document.querySelector("[data-login]");
+      const app = document.querySelector("[data-app]");
+      const form = document.querySelector("[data-form]");
+      const emailInput = document.querySelector("[data-email]");
+      const passwordInput = document.querySelector("[data-password]");
+      const loginError = document.querySelector("[data-login-error]");
+      const appError = document.querySelector("[data-app-error]");
+      const vivosCount = document.querySelector("[data-vivos]");
+      const ganaCount = document.querySelector("[data-gana]");
+      const fueraCount = document.querySelector("[data-fuera]");
+      const vivosList = document.querySelector("[data-vivos-list]");
+      const ganaList = document.querySelector("[data-gana-list]");
+      const fueraList = document.querySelector("[data-fuera-list]");
+      const modal = document.querySelector("[data-modal]");
+      const question = document.querySelector("[data-question]");
+      const modalError = document.querySelector("[data-modal-error]");
+      const actionsBox = document.querySelector("[data-actions]");
+      const confirmBox = document.querySelector("[data-confirm]");
+      const yesButton = document.querySelector("[data-yes]");
+      const noButton = document.querySelector("[data-no]");
+      const cancelButton = document.querySelector("[data-cancel]");
+
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      let pendiente = null;
+      let guardando = false;
+
+      function mostrar(el, texto) {
+        el.hidden = false;
+        el.textContent = texto;
+      }
+
+      function ocultar(el) {
+        el.hidden = true;
+        el.textContent = "";
+      }
+
+      function explicar(error) {
+        const mensaje = error?.message || "No se pudo completar.";
+        if (/invalid login credentials/i.test(mensaje)) return "Correo o contraseña incorrectos.";
+        if (/email not confirmed/i.test(mensaje)) return "Falta confirmar el correo.";
+        if (/permission denied/i.test(mensaje) || error?.code === "42501") {
+          return "Esta cuenta no tiene permiso para cambiar la lista.";
+        }
+        return mensaje;
+      }
+
+      function pintar(contenedor, filas, alElegir) {
+        contenedor.replaceChildren();
+        if (!filas.length) {
+          const vacio = document.createElement("p");
+          vacio.className = "vacio";
+          vacio.textContent = "Nadie en esta lista.";
+          contenedor.append(vacio);
+          return;
+        }
+        const lista = document.createElement("ul");
+        for (const fila of filas) {
+          const item = document.createElement("li");
+          const boton = document.createElement("button");
+          boton.type = "button";
+          boton.className = "nombre";
+          boton.textContent = fila.nombre;
+          boton.addEventListener("click", () => alElegir(fila));
+          item.append(boton);
+          lista.append(item);
+        }
+        contenedor.append(lista);
+      }
+
+      async function recargar() {
+        const { data, error } = await supabase
+          .from("participantes")
+          .select("id, nombre, foto_url, eliminado, eliminado_at, ganador, ganador_at")
+          .order("foto_url", { ascending: true });
+        if (error) throw error;
+        const filas = data ?? [];
+        const vivos = filas.filter((fila) => !fila.eliminado && !fila.ganador);
+        const ganadores = filas.filter((fila) => fila.ganador && !fila.eliminado);
+        const fuera = filas.filter((fila) => fila.eliminado);
+        vivosCount.textContent = String(vivos.length);
+        ganaCount.textContent = String(ganadores.length);
+        fueraCount.textContent = String(fuera.length);
+        pintar(vivosList, vivos, pedirEleccion);
+        pintar(ganaList, ganadores, (fila) => pedirConfirmacion("soltar", fila));
+        pintar(fueraList, fuera, (fila) => pedirConfirmacion("regresar", fila));
+      }
+
+      function textoConfirmacion(accion, nombre) {
+        if (accion === "eliminar") return `¿Eliminar a ${nombre}?`;
+        if (accion === "ganador") return `¿Declarar a ${nombre} como GANADOR?`;
+        if (accion === "reiniciar") return "¿Reiniciar la rifa y regresar a todos los participantes?";
+        return `¿Regresar a ${nombre} a participantes?`;
+      }
+
+      function modoEleccion() {
+        actionsBox.hidden = false;
+        confirmBox.hidden = true;
+        question.classList.add("es-nombre");
+      }
+
+      function modoConfirmar(accion) {
+        actionsBox.hidden = true;
+        confirmBox.hidden = false;
+        question.classList.remove("es-nombre");
+        yesButton.className = accion === "eliminar" || accion === "reiniciar" ? "si peligro" : "si";
+      }
+
+      function abrirModal(foco) {
+        ocultar(modalError);
+        yesButton.disabled = false;
+        noButton.disabled = false;
+        yesButton.textContent = "Sí";
+        modal.hidden = false;
+        (foco || noButton).focus();
+      }
+
+      function cerrarModal() {
+        if (guardando) return;
+        pendiente = null;
+        modal.hidden = true;
+      }
+
+      function pedirEleccion(fila) {
+        pendiente = { accion: "elegir", id: fila.id, nombre: fila.nombre };
+        question.textContent = fila.nombre;
+        modoEleccion();
+        abrirModal(cancelButton);
+      }
+
+      function pedirConfirmacion(accion, fila) {
+        pendiente = fila ? { accion, id: fila.id, nombre: fila.nombre } : { accion };
+        question.textContent = textoConfirmacion(accion, fila?.nombre);
+        modoConfirmar(accion);
+        abrirModal(noButton);
+      }
+
+      function elegir(accion) {
+        if (!pendiente || guardando || pendiente.accion !== "elegir") return;
+        pendiente = { accion, id: pendiente.id, nombre: pendiente.nombre };
+        question.textContent = textoConfirmacion(accion, pendiente.nombre);
+        modoConfirmar(accion);
+        noButton.focus();
+      }
+
+      function pedirReinicio() {
+        pedirConfirmacion("reiniciar");
+      }
+
+      async function ejecutar(accion) {
+        if (accion.accion === "eliminar") {
+          return supabase
+            .from("participantes")
+            .update({
+              eliminado: true,
+              eliminado_at: new Date().toISOString(),
+              ganador: false,
+              ganador_at: null,
+            })
+            .eq("id", accion.id)
+            .select("id");
+        }
+        if (accion.accion === "ganador") {
+          return supabase
+            .from("participantes")
+            .update({
+              ganador: true,
+              ganador_at: new Date().toISOString(),
+              eliminado: false,
+              eliminado_at: null,
+            })
+            .eq("id", accion.id)
+            .select("id");
+        }
+        if (accion.accion === "soltar") {
+          return supabase
+            .from("participantes")
+            .update({
+              ganador: false,
+              ganador_at: null,
+            })
+            .eq("id", accion.id)
+            .select("id");
+        }
+        if (accion.accion === "regresar") {
+          return supabase
+            .from("participantes")
+            .update({
+              eliminado: false,
+              eliminado_at: null,
+            })
+            .eq("id", accion.id)
+            .select("id");
+        }
+        return supabase
+          .from("participantes")
+          .update({
+            eliminado: false,
+            eliminado_at: null,
+            ganador: false,
+            ganador_at: null,
+          })
+          .not("id", "is", null)
+          .select("id");
+      }
+
+      async function confirmar() {
+        if (!pendiente || guardando || pendiente.accion === "elegir") return;
+        const accion = pendiente;
+        guardando = true;
+        yesButton.disabled = true;
+        noButton.disabled = true;
+        yesButton.textContent = "Guardando…";
+        ocultar(modalError);
+        try {
+          const { data, error } = await ejecutar(accion);
+          if (error) throw error;
+          if (accion.accion !== "reiniciar" && !data?.length) {
+            throw new Error("No se encontró a esa persona.");
+          }
+          guardando = false;
+          cerrarModal();
+          try {
+            await recargar();
+            ocultar(appError);
+          } catch (error) {
+            mostrar(appError, "El cambio se guardó, pero no pude refrescar la lista.");
+          }
+        } catch (error) {
+          mostrar(modalError, explicar(error));
+          yesButton.disabled = false;
+          noButton.disabled = false;
+          yesButton.textContent = "Sí";
+        } finally {
+          guardando = false;
+        }
+      }
+
+      async function mostrarSesion(session) {
+        if (session) {
+          login.hidden = true;
+          app.hidden = false;
+          ocultar(loginError);
+          try {
+            await recargar();
+            ocultar(appError);
+          } catch (error) {
+            mostrar(appError, explicar(error));
+          }
+          return;
+        }
+        app.hidden = true;
+        login.hidden = false;
+        passwordInput.value = "";
+        if (!guardando) cerrarModal();
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const boton = form.querySelector("button");
+        boton.disabled = true;
+        ocultar(loginError);
+        const { error } = await supabase.auth.signInWithPassword({
+          email: emailInput.value.trim(),
+          password: passwordInput.value,
+        });
+        boton.disabled = false;
+        if (error) mostrar(loginError, explicar(error));
+      });
+
+      document.querySelector("[data-logout]").addEventListener("click", async () => {
+        await supabase.auth.signOut();
+      });
+
+      document.querySelector("[data-reset]").addEventListener("click", pedirReinicio);
+      document.querySelector("[data-pick-out]").addEventListener("click", () => elegir("eliminar"));
+      document.querySelector("[data-pick-win]").addEventListener("click", () => elegir("ganador"));
+      cancelButton.addEventListener("click", cerrarModal);
+      yesButton.addEventListener("click", confirmar);
+      noButton.addEventListener("click", cerrarModal);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) cerrarModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !modal.hidden) cerrarModal();
+      });
+
+      supabase.auth.onAuthStateChange((_event, session) => {
+        setTimeout(() => {
+          mostrarSesion(session);
+        }, 0);
+      });
+    </script>
+  </body>
+</html>
